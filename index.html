@@ -2668,7 +2668,17 @@
                     if (q) SpeechSys.speak(this.getCleanEnglish(q.english));
                 });
 
-                document.getElementById('btn-quiz-submit').addEventListener('click', () => this.handleQuizSubmit());
+                document.getElementById('btn-quiz-submit').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.handleQuizSubmit();
+                });
+                document.getElementById('screen-quiz').addEventListener('click', (e) => {
+                    if (!this.isFeedbackState) return;
+                    if (e.target.closest('button, a, textarea, input, select')) return;
+                    const sel = window.getSelection ? window.getSelection().toString() : '';
+                    if (sel) return;
+                    this.handleQuizSubmit();
+                });
                 document.getElementById('quiz-textarea').addEventListener('keydown', (e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                         e.preventDefault();
@@ -3111,7 +3121,7 @@
 
                 const btnSubmit = document.getElementById('btn-quiz-submit');
                 const isLast = this.currentIndex === this.currentQuestions.length - 1;
-                btnSubmit.querySelector('span').textContent = isLast ? '結果を表示する' : '次の問題へ';
+                btnSubmit.querySelector('span').textContent = isLast ? '画面タップで結果を表示' : '画面タップで次の問題へ';
                 btnSubmit.className = 'btn btn-primary';
                 feedbackBox.style.display = 'block';
                 this.isFeedbackState = true;
