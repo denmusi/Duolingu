@@ -518,9 +518,9 @@
         }
 
         .question-text-jp {
-            font-size: 1.25rem;
+            font-size: 1.45rem;
             font-weight: 600;
-            line-height: 1.5;
+            line-height: 1.55;
             color: var(--text-main);
         }
 
@@ -533,27 +533,27 @@
 
         /* Assembled tray area */
         .tray-area {
-            min-height: 90px;
+            min-height: 108px;
             border-bottom: 2px dashed var(--border);
-            padding: 10px 0;
+            padding: 12px 0;
             display: flex;
             flex-wrap: wrap;
             align-content: flex-start;
-            gap: 8px;
+            gap: 10px;
             margin-bottom: 10px;
         }
 
         /* Word Bank (Scrambled choices) */
         .word-bank {
-            min-height: 90px;
+            min-height: 112px;
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 8px;
+            gap: 10px;
             background: rgba(255, 255, 255, 0.01);
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 16px;
+            padding: 20px;
             user-select: none;
         }
 
@@ -566,14 +566,14 @@
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid var(--border);
             color: var(--text-main);
-            padding: 10px 16px;
-            border-radius: 12px;
-            font-weight: 500;
-            font-size: 1.05rem;
+            padding: 12px 20px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 1.25rem;
             cursor: pointer;
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            height: 48px;
+            height: 56px;
             display: flex;
             align-items: center;
         }
@@ -1034,51 +1034,13 @@
             opacity: 1;
         }
 
-        /* iPad Landscape & Tablet Landscape Optimization */
+        /* iPad Landscape & Tablet Landscape Optimization (Single-column vertical layout) */
         @media (min-width: 768px) and (orientation: landscape) {
             body {
-                padding: 12px;
+                padding: 16px;
             }
             .container {
-                padding: 24px;
-            }
-            #screen-quiz.active {
-                display: grid;
-                grid-template-columns: 1fr 1.2fr;
-                gap: 16px 24px;
-            }
-            #screen-quiz .quiz-header {
-                grid-column: 1 / span 2;
-                margin-bottom: 0;
-            }
-            #screen-quiz .question-card {
-                grid-column: 1;
-                margin-bottom: 0;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                align-self: stretch;
-                min-height: 180px;
-            }
-            #screen-quiz #quiz-mode-duolingo-ui {
-                grid-column: 2;
-                flex-direction: column;
-                justify-content: space-between;
-                gap: 12px;
-            }
-            #screen-quiz #quiz-mode-free-ui {
-                grid-column: 2;
-                flex-direction: column;
-                justify-content: center;
-                gap: 8px;
-            }
-            #screen-quiz #feedback-box {
-                grid-column: 1 / span 2;
-                margin-top: 10px;
-            }
-            #screen-quiz #btn-quiz-submit {
-                grid-column: 2;
-                margin-top: 0 !important;
+                padding: 28px;
             }
         }
 
@@ -1113,8 +1075,9 @@
             text-align: left;
         }
         .word-chip.punct {
-            min-width: 42px;
-            padding: 10px 12px;
+            min-width: 48px;
+            padding: 12px 15px;
+            justify-content: center;
             font-weight: 700;
         }
         .gas-submit-panel {
