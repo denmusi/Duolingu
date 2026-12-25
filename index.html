@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>英作文クイズメーカー</title>
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="icon" type="image/png" href="icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="英作文クイズ">
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -498,8 +502,8 @@
             background: rgba(255, 255, 255, 0.02);
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 25px;
+            padding: 18px 20px;
+            margin-bottom: 16px;
             position: relative;
         }
 
@@ -518,9 +522,9 @@
         }
 
         .question-text-jp {
-            font-size: 1.45rem;
+            font-size: 1.3rem;
             font-weight: 600;
-            line-height: 1.55;
+            line-height: 1.5;
             color: var(--text-main);
         }
 
@@ -528,32 +532,32 @@
         .duolingo-container {
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 14px;
         }
 
         /* Assembled tray area */
         .tray-area {
-            min-height: 108px;
+            min-height: 86px;
             border-bottom: 2px dashed var(--border);
-            padding: 12px 0;
+            padding: 8px 0;
             display: flex;
             flex-wrap: wrap;
             align-content: flex-start;
-            gap: 10px;
-            margin-bottom: 10px;
+            gap: 8px;
+            margin-bottom: 6px;
         }
 
         /* Word Bank (Scrambled choices) */
         .word-bank {
-            min-height: 112px;
+            min-height: 92px;
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 10px;
+            gap: 8px;
             background: rgba(255, 255, 255, 0.01);
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 20px;
+            padding: 14px;
             user-select: none;
         }
 
@@ -566,14 +570,14 @@
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid var(--border);
             color: var(--text-main);
-            padding: 12px 20px;
-            border-radius: 14px;
+            padding: 10px 16px;
+            border-radius: 12px;
             font-weight: 600;
-            font-size: 1.25rem;
+            font-size: 1.12rem;
             cursor: pointer;
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            height: 56px;
+            height: 48px;
             display: flex;
             align-items: center;
         }
@@ -1075,10 +1079,18 @@
             text-align: left;
         }
         .word-chip.punct {
-            min-width: 48px;
-            padding: 12px 15px;
+            min-width: 42px;
+            padding: 10px 13px;
             justify-content: center;
             font-weight: 700;
+        }
+        #screen-quiz {
+            padding: 0 10px;
+        }
+        #screen-quiz #btn-quiz-submit {
+            margin-top: 16px !important;
+            min-height: 52px;
+            padding: 12px 24px;
         }
         .gas-submit-panel {
             margin-bottom: 16px;
@@ -1195,6 +1207,17 @@
         .genre-tab.active::after {
             content: '✓';
             font-weight: 800;
+        }
+        #stats-minor-tabs .genre-tab {
+            width: auto;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 0.84rem;
+            white-space: nowrap;
+        }
+        #stats-minor-tabs .genre-tab.active::after {
+            content: none;
         }
         /* Floating Genre Tab Buttons & Scrollable Panels */
         .floating-tabs-dock {
@@ -1322,9 +1345,7 @@
                     <span>Sound</span>
                 </div>
 
-                <button id="btn-show-stats" class="action-icon-btn" title="成績・例文一覧">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-                </button>
+                <button id="btn-refresh-data" class="btn-mini" type="button" title="最新の問題・ワーク設定を取得" style="padding: 6px 12px; font-size: 0.82rem;">🔄 更新</button>
             </div>
         </div>
 
@@ -1342,10 +1363,6 @@
                 <button id="btn-start-classwork" class="btn btn-primary" style="margin-bottom: 0;">
                     ▶ 授業ワークを開始する
                 </button>
-            </div>
-
-            <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
-                <button id="btn-refresh-data" class="btn-mini" type="button" title="スプレッドシートから最新の問題・ワーク設定を取得">🔄 更新（最新を取得）</button>
             </div>
 
             <!-- Settings Form -->
@@ -1389,9 +1406,12 @@
                             <label for="select-level">難易度</label>
                             <select id="select-level">
                                 <option value="all">すべて</option>
-                                <option value="1">★1（基礎）</option>
-                                <option value="2">★2（標準）</option>
-                                <option value="3">★3（応用）</option>
+                                <option value="1">難易度1（基礎）</option>
+                                <option value="2">難易度2（標準）</option>
+                                <option value="3">難易度3（応用）</option>
+                                <option value="1,2">難易度1,2（単元テスト範囲）</option>
+                                <option value="2,3">難易度2,3</option>
+                                <option value="bookmark">ブックマークのみ</option>
                             </select>
                         </div>
                         <!-- Question Count -->
@@ -1429,6 +1449,10 @@
                         </div>
                     </div>
                 </div>
+
+                <button id="btn-home-stats" class="btn btn-secondary" type="button" style="margin-bottom: 8px;">
+                    📋 マイページ
+                </button>
 
                 <div class="teacher-portal-footer">
                     <button id="btn-teacher-portal" class="btn-mini" type="button" style="padding: 8px 16px; font-size: 0.85rem;">
@@ -1585,8 +1609,8 @@
 
         <!-- SCREEN: STATS & SENTENCES -->
         <div id="screen-stats" class="screen">
-            <h1>学習状況・例文一覧</h1>
-            <p class="subtitle">習得状況・間違いやすい問題・解説の確認</p>
+            <h1>マイページ</h1>
+            <p class="subtitle">習得状況・例文リスト・解説の確認</p>
 
             <div class="stats-summary">
                 <div class="stats-box">
@@ -1607,7 +1631,12 @@
                 </div>
             </div>
 
-            <div class="list-controls" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; background: rgba(255, 255, 255, 0.02); padding: 10px; border-radius: 8px; border: 1px solid var(--border);">
+            <div class="list-controls" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; background: rgba(255, 255, 255, 0.02); padding: 12px; border-radius: 12px; border: 1px solid var(--border);">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                    <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">📝 出題カテゴリで切り替え</span>
+                    <span id="stats-showing-count" style="font-size: 0.8rem; font-weight: 700; color: var(--secondary);">0件</span>
+                </div>
+                <div id="stats-minor-tabs" class="genre-tabs-wrap" style="padding-bottom: 4px;"></div>
                 <div style="display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap;">
                     <div style="display: flex; gap: 4px; flex-wrap: wrap;">
                         <button id="filter-all" class="btn btn-secondary active-filter" style="padding: 6px 12px; font-size: 0.8rem;">すべて</button>
@@ -1616,7 +1645,7 @@
                     </div>
                     <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                         <select id="stats-major-select" style="background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 0.8rem;">
-                            <option value="all">全単元</option>
+                            <option value="all">全分野</option>
                         </select>
                         <select id="sort-select" style="background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 0.8rem;">
                             <option value="id">単元・ID順</option>
@@ -1956,6 +1985,7 @@
             globalWordPool: [],
             currentFilter: 'all',
             currentSort: 'id',
+            statsMinorCategory: '',
             selectedMajor: 'all',
             selectedMinor: '暗唱例文',
             worksets: [],
@@ -2512,7 +2542,7 @@
                     btn.textContent = '取得中...';
                     btn.disabled = true;
                     await this.fetchFromGAS(url);
-                    btn.textContent = '🔄 更新（最新を取得）';
+                    btn.textContent = '🔄 更新';
                     btn.disabled = false;
                 });
 
@@ -2656,7 +2686,7 @@
                 });
                 document.getElementById('btn-gas-retry').addEventListener('click', () => this.submitToGAS());
 
-                document.getElementById('btn-show-stats').addEventListener('click', () => {
+                document.getElementById('btn-home-stats').addEventListener('click', () => {
                     this.showStatsScreen();
                     AudioSys.playClick();
                 });
@@ -2723,7 +2753,13 @@
                         if (minor !== 'all') sourcePool = sourcePool.filter(item => item.minor === minor);
                         this.quizUnitLabel = major === 'all' ? 'すべて' : (minor === 'all' ? major : `${major}/${minor}`);
                     }
-                    if (level !== 'all') {
+                    if (level === 'bookmark') {
+                        sourcePool = sourcePool.filter(item => this.bookmarks[item.id] === true);
+                    } else if (level === '1,2') {
+                        sourcePool = sourcePool.filter(item => String(item.level) === '1' || String(item.level) === '2');
+                    } else if (level === '2,3') {
+                        sourcePool = sourcePool.filter(item => String(item.level) === '2' || String(item.level) === '3');
+                    } else if (level !== 'all') {
                         sourcePool = sourcePool.filter(item => String(item.level) === level);
                     }
                     if (this.quizCountSetting === 'incorrect') {
@@ -3309,11 +3345,35 @@
                 const listContainer = document.getElementById('list-scroll-area');
                 listContainer.innerHTML = '';
 
+                // 出題カテゴリ（小単元）タブを生成（全件一括表示せずカテゴリごとに切り替え）
+                const minorCategories = [...new Set(this.db.map(x => x.minor).filter(Boolean))];
+                if (!this.statsMinorCategory || !minorCategories.includes(this.statsMinorCategory)) {
+                    this.statsMinorCategory = minorCategories[0] || '';
+                }
+                const minorTabsEl = document.getElementById('stats-minor-tabs');
+                minorTabsEl.innerHTML = '';
+                minorCategories.forEach(cat => {
+                    const countInCat = this.db.filter(x => x.minor === cat).length;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `genre-tab ${this.statsMinorCategory === cat ? 'active' : ''}`;
+                    btn.textContent = `${cat} (${countInCat})`;
+                    btn.addEventListener('click', () => {
+                        AudioSys.playClick();
+                        this.statsMinorCategory = cat;
+                        this.showStatsScreen();
+                    });
+                    minorTabsEl.appendChild(btn);
+                });
+
                 const majorFilter = document.getElementById('stats-major-select').value;
-                let filteredList = [...this.db];
+                let filteredList = this.statsMinorCategory
+                    ? this.db.filter(item => item.minor === this.statsMinorCategory)
+                    : [...this.db];
                 if (majorFilter !== 'all') filteredList = filteredList.filter(item => item.major === majorFilter);
                 if (this.currentFilter === 'bookmark') filteredList = filteredList.filter(item => this.bookmarks[item.id] === true);
                 else if (this.currentFilter === 'wrong') filteredList = filteredList.filter(item => this.stats[item.id] && this.stats[item.id].wrong > 0);
+                document.getElementById('stats-showing-count').textContent = `${filteredList.length}件表示`;
 
                 if (this.currentSort === 'id') {
                     filteredList.sort((a, b) => (parseFloat(a.id) || 9999) - (parseFloat(b.id) || 9999));
