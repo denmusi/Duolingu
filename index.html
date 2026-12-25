@@ -1536,6 +1536,9 @@
                         <div id="feedback-diff" class="diff-container"></div>
                     </div>
                 </div>
+                <div id="feedback-tap-hint" style="margin-top: 10px; text-align: center; font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">
+                    👆 画面をタップして次の問題へ
+                </div>
             </div>
 
             <!-- Submit Button -->
@@ -2865,6 +2868,9 @@
                 const btnSubmit = document.getElementById('btn-quiz-submit');
                 btnSubmit.querySelector('span').textContent = '回答を確認する';
                 btnSubmit.className = 'btn';
+                btnSubmit.style.display = 'inline-flex';
+                document.getElementById('word-bank').style.display = 'flex';
+                document.querySelector('.tray-actions').style.display = 'flex';
                 document.getElementById('feedback-box').className = 'feedback-overlay';
                 document.getElementById('feedback-box').style.display = 'none';
 
@@ -3121,8 +3127,10 @@
 
                 const btnSubmit = document.getElementById('btn-quiz-submit');
                 const isLast = this.currentIndex === this.currentQuestions.length - 1;
-                btnSubmit.querySelector('span').textContent = isLast ? '画面タップで結果を表示' : '画面タップで次の問題へ';
-                btnSubmit.className = 'btn btn-primary';
+                btnSubmit.style.display = 'none';
+                document.getElementById('word-bank').style.display = 'none';
+                document.querySelector('.tray-actions').style.display = 'none';
+                document.getElementById('feedback-tap-hint').textContent = isLast ? '👆 画面をタップして結果を表示' : '👆 画面をタップして次の問題へ';
                 feedbackBox.style.display = 'block';
                 this.isFeedbackState = true;
             },
