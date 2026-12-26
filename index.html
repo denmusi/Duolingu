@@ -1194,13 +1194,15 @@
         .genre-tab:last-child {
             border-bottom: none;
         }
-        .genre-tab:hover {
-            background: rgba(255, 255, 255, 0.06);
+        .genre-tab:hover, .genre-tab:active {
+            background: rgba(79, 70, 229, 0.22);
+            color: var(--text-main);
         }
-        [data-theme="light"] .genre-tab:hover {
-            background: rgba(0, 0, 0, 0.04);
+        [data-theme="light"] .genre-tab:hover, [data-theme="light"] .genre-tab:active {
+            background: rgba(79, 70, 229, 0.12);
+            color: #312e81;
         }
-        .genre-tab.active {
+        .genre-tab.active, .genre-tab.active:hover, .genre-tab.active:active {
             background: linear-gradient(135deg, var(--primary), var(--secondary));
             color: #ffffff;
         }
@@ -1284,8 +1286,9 @@
         [data-theme="light"] .home-genre-bar {
             background: rgba(0, 0, 0, 0.02);
         }
-        .home-genre-bar:hover {
+        .home-genre-bar:hover, .home-genre-bar:active {
             border-color: var(--primary);
+            background: rgba(79, 70, 229, 0.14);
         }
         /* Classwork Banner & Teacher Portal */
         .classwork-card {
@@ -1550,9 +1553,6 @@
 
         <!-- SCREEN: RESULT -->
         <div id="screen-result" class="screen">
-            <h1>結果発表</h1>
-            <p class="subtitle">本日の復習セッションが完了しました</p>
-
             <div class="result-container">
                 <div class="radial-progress-container">
                     <svg class="radial-svg" viewBox="0 0 160 160">
@@ -1582,17 +1582,6 @@
                     </div>
                 </div>
 
-                <!-- GAS Auto-Submit Panel (same pattern as 単語帳クイズメカ) -->
-                <div id="gas-submit-panel" class="gas-submit-panel" style="display: none;">
-                    <div id="gas-submit-text">取り組みデータを送信中...</div>
-                    <button id="btn-gas-retry" class="btn-mini" style="margin: 8px auto 0; display: none;">再送信する</button>
-                </div>
-
-                <div id="mistakes-section" style="display: none; text-align: left;">
-                    <h3 style="font-size: 1rem; margin-bottom: 8px; color: var(--text-muted); font-weight: 600;">間違えた問題の復習:</h3>
-                    <div id="incorrect-list" class="incorrect-list-container"></div>
-                </div>
-
                 <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
                     <button id="btn-result-retry-all" class="btn">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px;"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
@@ -1607,6 +1596,11 @@
                         ホーム画面へ戻る
                     </button>
                 </div>
+
+                <div id="mistakes-section" style="display: none; text-align: left; margin-top: 18px;">
+                    <h3 style="font-size: 1rem; margin-bottom: 8px; color: var(--text-muted); font-weight: 600;">間違えた問題の復習:</h3>
+                    <div id="incorrect-list" class="incorrect-list-container"></div>
+                </div>
             </div>
         </div>
 
@@ -1615,11 +1609,7 @@
             <h1>マイページ</h1>
             <p class="subtitle">習得状況・例文リスト・解説の確認</p>
 
-            <div class="stats-summary">
-                <div class="stats-box">
-                    <div id="stats-total-sentences" class="stats-num">0</div>
-                    <div class="stats-label">総例文数</div>
-                </div>
+            <div class="stats-summary" style="grid-template-columns: repeat(3, 1fr);">
                 <div id="stat-wrong-box" class="stats-box">
                     <div id="stats-incorrect-sentences" class="stats-num">0</div>
                     <div class="stats-label">要復習 (誤答)</div>
@@ -1808,6 +1798,18 @@
                 <div id="tp-status-msg" style="font-size: 0.85rem; font-weight: 600; text-align: center; display: none;"></div>
 
                 <button id="btn-tp-save" class="btn btn-primary" style="margin-bottom: 0;">💾 配信設定を保存して反映</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: QUIZ EXIT CONFIRMATION -->
+    <div id="modal-quiz-exit" class="modal-overlay">
+        <div class="modal-box" style="max-width: 400px; text-align: center;">
+            <h2 style="font-size: 1.2rem; font-weight: 700;">🏠 ホーム画面に戻りますか？</h2>
+            <p id="quiz-exit-msg" style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;"></p>
+            <div style="display: flex; gap: 10px; margin-top: 4px;">
+                <button id="btn-exit-cancel" class="btn btn-secondary" style="margin-bottom: 0;">続ける</button>
+                <button id="btn-exit-confirm" class="btn btn-primary" style="margin-bottom: 0;">ホームへ戻る</button>
             </div>
         </div>
     </div>
@@ -2474,15 +2476,16 @@
 
             renderMinorTabs() {
                 const container = document.getElementById('minor-tabs');
-                const minorDisabled = this.selectedMajor === 'bookmark' || this.selectedMajor === 'incorrect';
-                if (minorDisabled) {
-                    container.innerHTML = '';
-                    this.updateGenreSummary();
-                    return;
+                let subset = this.db;
+                if (this.selectedMajor === 'bookmark') {
+                    const bm = this.db.filter(x => this.bookmarks[x.id] === true);
+                    if (bm.length > 0) subset = bm;
+                } else if (this.selectedMajor === 'incorrect') {
+                    const wr = this.db.filter(x => this.stats[x.id] && this.stats[x.id].wrong > 0);
+                    if (wr.length > 0) subset = wr;
+                } else if (this.selectedMajor !== 'all') {
+                    subset = this.db.filter(x => x.major === this.selectedMajor);
                 }
-                const subset = this.selectedMajor === 'all'
-                    ? this.db
-                    : this.db.filter(x => x.major === this.selectedMajor);
                 const minors = [...new Set(subset.map(x => x.minor).filter(Boolean))];
                 const items = [{ val: 'all', label: 'すべて' }, ...minors.map(m => ({ val: m, label: m }))];
 
@@ -2512,16 +2515,15 @@
                 else if (this.selectedMajor === 'incorrect') majorText = '⚠ 要復習';
                 else if (this.selectedMajor !== 'all') majorText = this.selectedMajor;
 
-                const minorDisabled = this.selectedMajor === 'bookmark' || this.selectedMajor === 'incorrect';
-                const minorText = minorDisabled ? '-' : (this.selectedMinor === 'all' ? 'すべて' : this.selectedMinor);
+                const minorText = this.selectedMinor === 'all' ? 'すべて' : this.selectedMinor;
 
                 document.getElementById('floating-major-label').textContent = `分野: ${majorText}`;
                 document.getElementById('floating-minor-label').textContent = `出題: ${minorText}`;
                 document.getElementById('home-major-label').textContent = majorText;
                 document.getElementById('home-minor-label').textContent = minorText;
 
-                document.getElementById('btn-floating-minor').style.display = minorDisabled ? 'none' : 'inline-flex';
-                document.getElementById('btn-home-minor').style.display = minorDisabled ? 'none' : 'flex';
+                document.getElementById('btn-floating-minor').style.display = 'inline-flex';
+                document.getElementById('btn-home-minor').style.display = 'flex';
             },
 
             // --- EVENT LISTENERS ---
@@ -2646,10 +2648,34 @@
                 });
 
                 document.getElementById('btn-start').addEventListener('click', () => this.prepareQuiz());
-                document.getElementById('btn-quiz-exit').addEventListener('click', () => {
-                    if (confirm('本当に現在のクイズセッションを終了してホームに戻りますか？')) {
+                document.getElementById('btn-quiz-exit').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    AudioSys.playClick();
+                    const answeredCount = this.isFeedbackState ? this.currentIndex + 1 : this.currentIndex;
+                    const msgEl = document.getElementById('quiz-exit-msg');
+                    const confirmBtn = document.getElementById('btn-exit-confirm');
+                    if (answeredCount === 0) {
+                        msgEl.textContent = 'まだ1問も解答していません。このままホーム画面に戻りますか？';
+                        confirmBtn.textContent = 'ホームへ戻る';
+                    } else {
+                        msgEl.textContent = `ここまでの解答（${answeredCount}問）で結果を表示して終了しますか？`;
+                        confirmBtn.textContent = '結果を見て終了';
+                    }
+                    document.getElementById('modal-quiz-exit').classList.add('open');
+                });
+                document.getElementById('btn-exit-cancel').addEventListener('click', () => {
+                    AudioSys.playClick();
+                    document.getElementById('modal-quiz-exit').classList.remove('open');
+                });
+                document.getElementById('btn-exit-confirm').addEventListener('click', () => {
+                    AudioSys.playClick();
+                    document.getElementById('modal-quiz-exit').classList.remove('open');
+                    const answeredCount = this.isFeedbackState ? this.currentIndex + 1 : this.currentIndex;
+                    if (answeredCount === 0) {
                         this.showScreen('home');
-                        AudioSys.playClick();
+                    } else {
+                        this.currentQuestions = this.currentQuestions.slice(0, answeredCount);
+                        this.showResults();
                     }
                 });
                 document.getElementById('btn-quiz-bookmark').addEventListener('click', () => {
@@ -2697,7 +2723,6 @@
                     this.showScreen('home');
                     AudioSys.playClick();
                 });
-                document.getElementById('btn-gas-retry').addEventListener('click', () => this.submitToGAS());
 
                 document.getElementById('btn-home-stats').addEventListener('click', () => {
                     this.showStatsScreen();
@@ -2735,7 +2760,12 @@
             showScreen(screenId) {
                 document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
                 document.getElementById(`screen-${screenId}`).classList.add('active');
-                document.getElementById('floating-tabs-dock').style.display = screenId === 'home' ? 'flex' : 'none';
+                const dock = document.getElementById('floating-tabs-dock');
+                if (dock) dock.style.display = screenId === 'home' ? 'flex' : 'none';
+                if (screenId === 'home') {
+                    this.updateGenreSummary();
+                    this.renderClassworkBanner();
+                }
                 window.scrollTo({ top: 0, behavior: 'instant' });
             },
 
@@ -2757,10 +2787,12 @@
                 } else {
                     if (major === 'bookmark') {
                         sourcePool = sourcePool.filter(item => this.bookmarks[item.id] === true);
-                        this.quizUnitLabel = 'ブックマーク';
+                        if (minor !== 'all') sourcePool = sourcePool.filter(item => item.minor === minor);
+                        this.quizUnitLabel = minor === 'all' ? 'ブックマーク' : `ブックマーク/${minor}`;
                     } else if (major === 'incorrect') {
                         sourcePool = sourcePool.filter(item => this.stats[item.id] && this.stats[item.id].wrong > 0);
-                        this.quizUnitLabel = '要復習';
+                        if (minor !== 'all') sourcePool = sourcePool.filter(item => item.minor === minor);
+                        this.quizUnitLabel = minor === 'all' ? '要復習' : `要復習/${minor}`;
                     } else {
                         if (major !== 'all') sourcePool = sourcePool.filter(item => item.major === major);
                         if (minor !== 'all') sourcePool = sourcePool.filter(item => item.minor === minor);
@@ -2951,7 +2983,7 @@
                 }
 
                 const processedTokens = correctTokens.map((tok, idx) => {
-                    if (idx === 0 && !/^I(?:['’]|$)/.test(tok)) {
+                    if (idx === 0 && !/^I(?:['’]|$)/.test(tok) && !/^[A-Z]{2,}/.test(tok)) {
                         const baseLower = tok.toLowerCase().replace(/['’]s$/, '');
                         if (!this.properNounSet || !this.properNounSet.has(baseLower)) {
                             return tok.charAt(0).toLowerCase() + tok.slice(1);
@@ -3095,11 +3127,17 @@
                     statusText.textContent = 'Incorrect... 不正解';
 
                     diffGroup.style.display = 'block';
-                    const diffs = this.diffStrings(displayCorrect, userDisplay);
+                    const diffs = this.diffWords(displayCorrect, userDisplay);
                     diffContainer.innerHTML = '';
+                    diffContainer.style.display = 'flex';
+                    diffContainer.style.flexWrap = 'wrap';
+                    diffContainer.style.gap = '6px';
+                    diffContainer.style.alignItems = 'center';
                     diffs.forEach(diff => {
                         const span = document.createElement('span');
                         span.className = `diff-char ${diff.type}`;
+                        span.style.padding = '2px 6px';
+                        span.style.borderRadius = '6px';
                         span.textContent = diff.value;
                         diffContainer.appendChild(span);
                     });
@@ -3207,6 +3245,34 @@
                 return this.generateRawCombinations(text)[0];
             },
 
+            diffWords(correctStr, inputStr) {
+                const cTokens = this.tokenizeSentence(correctStr);
+                const iTokens = this.tokenizeSentence(inputStr);
+                const dp = Array(cTokens.length + 1).fill(null).map(() => Array(iTokens.length + 1).fill(0));
+                for (let i = 1; i <= cTokens.length; i++) {
+                    for (let j = 1; j <= iTokens.length; j++) {
+                        dp[i][j] = cTokens[i - 1].toLowerCase() === iTokens[j - 1].toLowerCase()
+                            ? dp[i - 1][j - 1] + 1
+                            : Math.max(dp[i - 1][j], dp[i][j - 1]);
+                    }
+                }
+                const res = [];
+                let i = cTokens.length, j = iTokens.length;
+                while (i > 0 || j > 0) {
+                    if (i > 0 && j > 0 && cTokens[i - 1].toLowerCase() === iTokens[j - 1].toLowerCase()) {
+                        res.unshift({ type: 'equal', value: cTokens[i - 1] });
+                        i--; j--;
+                    } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
+                        res.unshift({ type: 'insert', value: iTokens[j - 1] });
+                        j--;
+                    } else {
+                        res.unshift({ type: 'delete', value: cTokens[i - 1] });
+                        i--;
+                    }
+                }
+                return res;
+            },
+
             diffStrings(correct, input) {
                 const dp = Array(correct.length + 1).fill(null).map(() => Array(input.length + 1).fill(0));
                 for (let i = 1; i <= correct.length; i++) {
@@ -3298,24 +3364,11 @@
 
             async submitToGAS() {
                 const url = this.getGasUrl();
-                const panel = document.getElementById('gas-submit-panel');
-                const txt = document.getElementById('gas-submit-text');
-                const retryBtn = document.getElementById('btn-gas-retry');
-
-                if (!url) {
-                    panel.style.display = 'block';
-                    txt.textContent = 'GAS URL未設定のため、端末内にのみ記録しました。';
-                    retryBtn.style.display = 'none';
-                    return;
-                }
+                if (!url) return;
 
                 const studentId = this.student.id || '未登録';
                 const total = this.currentQuestions.length;
                 const correct = total - this.incorrectList.length;
-
-                panel.style.display = 'block';
-                txt.textContent = `スプレッドシート（生徒ID: ${studentId}）へ送信中...`;
-                retryBtn.style.display = 'none';
 
                 try {
                     await fetch(url, {
@@ -3331,16 +3384,13 @@
                             missedIds: this.incorrectList
                         })
                     });
-                    txt.textContent = `✅ スプレッドシート（生徒ID: ${studentId}）に記録しました！`;
                 } catch (err) {
-                    txt.textContent = '⚠ 送信に失敗しました（ネットワークを確認してください）';
-                    retryBtn.style.display = 'inline-flex';
+                    // バックグラウンド送信のため画面表示は行わない
                 }
             },
 
             // --- STATISTICS VIEW ---
             showStatsScreen() {
-                document.getElementById('stats-total-sentences').textContent = this.db.length;
                 let wrongSentenceCount = 0, totalCorrect = 0, totalWrong = 0, sRankCount = 0;
 
                 this.db.forEach(item => {
